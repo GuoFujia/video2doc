@@ -49,7 +49,7 @@ def visual_hash(image):
     return f"{int(''.join('1' if b else '0' for b in bits), 2):064x}"
 
 
-def select_frames(path, interval=0.5, threshold=0.025, max_gap=8.0, max_frames=200, roi=None):
+def select_frames(path, interval=0.5, threshold=0.025, max_gap=8.0, max_frames=200, roi=None, start=0.0, duration=None):
     cv = _cv()
     cap = cv.VideoCapture(str(path))
     if not cap.isOpened():
@@ -60,13 +60,18 @@ def select_frames(path, interval=0.5, threshold=0.025, max_gap=8.0, max_frames=2
         cap.release()
         raise ValueError("Cannot determine video FPS")
     step = max(1, round(interval * fps))
-    index, emitted = -1, 0
+    first = round(start * fps)
+    if first:
+        cap.set(cv.CAP_PROP_POS_FRAMES, first)
+    index, emitted = first - 1, 0
     last_thumb, previous_thumb, last_time = None, None, -1.0
     pending = None
     try:
         while cap.grab():
             index += 1
-            if index % step:
+            if duration is not None and index / fps >= start + duration:
+                break
+            if (index - first) % step:
                 continue
             ok, frame = cap.retrieve()
             if not ok:

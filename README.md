@@ -89,3 +89,28 @@ python main.py -i sample.mp4 -o output/sample --roi 200,100,1000,1000 --allow-cl
 每个可运行版本更新 CHANGELOG.md 和 Python 版本号，并提交 Git、创建版本 tag。同步到 GitHub 后再标记为已发布；不提交录屏、缓存、输出、凭据或个人文档。
 
 测试：`python -m unittest discover -s tests -v`
+
+## V0.2：真实视频测试与 Word 导出
+
+```powershell
+# 安装依赖后，设置自己的临时/正式密钥（不保存到代码中）
+$env:DEEPSEEK_API_KEY = "你的 API Key"
+
+# 先测试前 65 秒，排除手机工具栏；同时生成 Word
+python main.py -i "temp_videos/你的录屏.mp4" -o output/sample-short `
+  --duration 65 --roi 0,200,1000,920 --max-gap 3 --max-frames 30 --allow-cloud --docx
+
+# 解析完整视频，具体 ROI 请按离线预览截图调整
+python main.py -i "temp_videos/你的录屏.mp4" -o output/full `
+  --roi 0,200,1000,920 --max-gap 3 --max-frames 800 --allow-cloud --docx
+```
+
+新增 `--start 秒数`、`--duration 秒数`、`--docx`。DOCX 位于输出目录的 `document.docx`，文字、标题、列表、表格可编辑；公式目前保存为 LaTeX 文本，不生成 Word 原生公式。HTML 本地打开即可，图片使用相邻 assets 目录，不要只移动 HTML 文件。
+
+滚动重叠先将列表项目及多行段落拆开，再进行以最近文档末尾为锚点的单调对齐，保留较完整的边界段落，并按首次观察到的编号样式稳定标题层级。对同一上下文中重复看到的图片选择较大截图；不进行真正的跨屏图像拼接。该合并仍是启发式算法，密集重复模板、快速跳转和滚动截断仍需人工复核。
+
+样例实测：约 13 分 54 秒、334×720 的竖屏视频，截取前 65 秒选中 19 帧；首次运行发起 21 次 API 请求（含重试），记录输入 11,886 tokens、输出 9,237 tokens，成功生成 MD、HTML、DOCX 并提取配图。复跑相同参数命中 19 次缓存，无新增 API 请求。这仅验证该片段可运行，不代表全文准确率或其他视频成本。metadata 中的调用量是本次运行量，实际计费以服务账单为准。
+
+内嵌视频多帧 caption 与音频均未实现；只在画面有明确播放控件时输出带说明的静态视频截图。表格、公式接口已支持，但真实复杂表格与公式准确率尚未验证。
+
+开发测试：`python -m pip install pytest`，然后 `python -m pytest -q`（包含原有 unittest）。

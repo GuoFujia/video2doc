@@ -15,6 +15,11 @@ image, text (verbatim visible text, preserve spelling and language, do not guess
 missing content), and caption (brief factual visual description for image/video).
 Use Markdown syntax for list/table only when the screenshot supports it.
 Keep headings, paragraphs, images, and embedded video placeholders as separate blocks.
+For headings include level (integer 1..6) preserving the document hierarchy.
+Transcribe equations as LaTeX with $ or $$ delimiters where legible.
+Keep each list item as a separate block. Preserve table rows using Markdown tables.
+Do not mistake an illustration containing text for body text: retain it as an image.
+Partially clipped text must remain verbatim, never complete it from knowledge.
 Image/video bbox must tightly enclose the displayed media, excluding unrelated
 UI, captions and adjacent paragraphs. For an embedded video, use kind video
 even when only a poster or still is visible if controls clearly identify it.
@@ -58,6 +63,8 @@ class DeepSeekVision:
                 {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{encoded}"}}
             ]}],
             "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "thinking": {"type": "disabled"},
             "max_tokens": 8192,
         }
         headers = {"Authorization": f"Bearer {self.api_key}"}

@@ -14,6 +14,7 @@ class Block:
     timestamp: float = 0.0
     frame: int = 0
     fingerprint: str = ""
+    level: int = 2
 
     def to_dict(self):
         return asdict(self)
@@ -47,5 +48,8 @@ def parse_blocks(raw: str) -> list[Block]:
             raise ValueError("text and caption must be strings")
         if kind not in {"image", "video"} and not text.strip():
             continue
-        result.append(Block(kind, box, text.strip(), caption.strip()))
+        level = item.get("level", 2)
+        if isinstance(level, bool) or not isinstance(level, int) or not 1 <= level <= 6:
+            raise ValueError("heading level must be an integer in 1..6")
+        result.append(Block(kind, box, text.strip(), caption.strip(), level=level))
     return result

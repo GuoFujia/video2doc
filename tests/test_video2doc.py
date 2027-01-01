@@ -33,7 +33,7 @@ class CoreTests(unittest.TestCase):
     def test_export_escapes(self):
         with tempfile.TemporaryDirectory() as d:
             export_document(d, [para("<script>alert(1)</script>")], {"version":"test"})
-            page = (Path(d)/"document.html").read_text()
+            page = (Path(d)/"document.html").read_text(encoding="utf-8")
             self.assertNotIn("<script>", page)
             self.assertIn("&lt;script&gt;", page)
 
@@ -74,10 +74,10 @@ class IntegrationTests(unittest.TestCase):
             rec.recognize.side_effect = [[para("第一段"), Block("image",(0,0,500,500),caption="示例")], [para("第二段"), Block("video",(500,500,1000,1000),caption="视频")]]
             args = parser().parse_args(["-i", str(video), "-o", str(d/"full"), "--allow-cloud"])
             self.assertEqual(run(args, rec), 0)
-            meta = json.loads((d/"full"/"metadata.json").read_text())
+            meta = json.loads((d/"full"/"metadata.json").read_text(encoding="utf-8"))
             self.assertEqual([b["kind"] for b in meta["blocks"]], ["paragraph","image","paragraph","video"])
             self.assertEqual(len(list((d/"full"/"assets").glob("*.png"))), 2)
-            self.assertIn("视频截图", (d/"full"/"document.md").read_text())
+            self.assertIn("视频截图", (d/"full"/"document.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

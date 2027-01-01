@@ -1,2 +1,4 @@
 opencv-python-headless>=4.8,<5
 requests>=2.31,<3
+markdown-it-py>=3,<5
+python-docx>=1.1,<2
