@@ -67,3 +67,15 @@ def test_heading_newly_visible_between_anchors():
     b=Block('paragraph',box,'这是一个末尾的段落，有足够多的文字来确认内容。')
     result=merge_blocks([a,b],[a,Block('heading',box,'新增的标题'),b])
     assert len(result)==3 and result[1].kind=='heading'
+
+def test_zero_area_edge_block_does_not_abort_frame():
+    import json
+    import pytest
+    from video2doc.model import parse_blocks
+    payload={'blocks':[{'kind':'paragraph','bbox':[0,0,1000,900],'text':'可见正文'}, {'kind':'heading','bbox':[20,1000,980,1000],'text':'画面外下一标题'}]}
+    with pytest.warns(UserWarning,match='zero-area'):
+        blocks=parse_blocks(json.dumps(payload))
+    assert len(blocks)==1 and blocks[0].text=='可见正文'
+    payload['blocks'][1]['bbox']=[20,500,980,500]
+    with pytest.raises(ValueError):
+        parse_blocks(json.dumps(payload))

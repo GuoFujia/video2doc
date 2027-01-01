@@ -40,6 +40,14 @@ def parse_blocks(raw: str) -> list[Block]:
             box = tuple(float(x) for x in bbox)
         except (TypeError, ValueError) as exc:
             raise ValueError("Invalid bbox coordinates") from exc
+        if (all(0 <= v <= 1000 for v in box) and
+                ((box[1] == box[3] and box[1] in (0, 1000)) or
+                 (box[0] == box[2] and box[0] in (0, 1000)))):
+            # Some vision responses include an offscreen next heading at the
+            # exact viewport boundary. There are no visible pixels to recover.
+            import warnings
+            warnings.warn("Ignored zero-area OCR block at viewport boundary", stacklevel=2)
+            continue
         if not (0 <= box[0] < box[2] <= 1000 and 0 <= box[1] < box[3] <= 1000):
             raise ValueError("bbox must be ordered, in [0,1000]")
         text = item.get("text", "")
